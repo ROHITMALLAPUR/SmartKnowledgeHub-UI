@@ -1,108 +1,332 @@
 
+<main class="documents-page">
+  <header class="page-header">
+    <div>
+      <span class="page-eyebrow">YOUR WORKSPACE</span>
+      <h1>My Documents</h1>
+      <p class="page-description">
+        Upload, organize, search, and manage your documents in one place.
+      </p>
+    </div>
 
-<h2>My Documents</h2>
+    <div class="document-count-badge">
+      <span class="count-number">{{ documents().length }}</span>
+      <span class="count-label">
+        {{ documents().length === 1 ? 'Document' : 'Documents' }}
+      </span>
+    </div>
+  </header>
 
-<div class="search-section">
-  <input type="text"
-         placeholder="Search documents..."
-         [ngModel]="searchTerm()"
-         (ngModelChange)="searchTerm.set($event)" />
-</div>
+  <!-- Search -->
+  <section class="search-section" aria-label="Search documents">
+    <span class="search-icon" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        width="21"
+        height="21"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      >
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="m20 20-4-4"></path>
+      </svg>
+    </span>
 
-<div class="upload-section">
+    <input
+      type="search"
+      aria-label="Search by document title or filename"
+      placeholder="Search by document title or filename..."
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
+    />
 
-  <h3>Upload Document</h3>
+    @if (searchTerm()) {
+      <button
+        type="button"
+        class="clear-search-button"
+        aria-label="Clear search"
+        (click)="searchTerm.set('')"
+      >
+        Clear
+      </button>
+    }
+  </section>
 
-  <input type="text"
-         placeholder="Enter document title"
-         [(ngModel)]="documentTitle" />
+  <!-- Upload form -->
+  <section class="upload-section">
+    <div class="section-title-row">
+      <div class="section-icon upload-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"
+             width="24"
+             height="24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+          <path d="M12 16V4"></path>
+          <path d="m7 9 5-5 5 5"></path>
+          <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path>
+        </svg>
+      </div>
 
-  <p>Entered title: {{ documentTitle }}</p>
+      <div>
+        <h2>Upload a document</h2>
+        <p>Add a file to your knowledge hub.</p>
+      </div>
+    </div>
 
-  <input type="file"
-         #fileInput
-         (change)="onFileSelected($event)" />
+    <div class="upload-form">
+      <div class="form-field">
+        <label for="documentTitle">Document title</label>
 
-  <button type="button" (click)="uploadDocument()" [disabled]="isUploading()">
-    {{ isUploading() ? 'Uploading...' : 'Upload Document' }}
-  </button>
+        <input id="documentTitle"
+               type="text"
+               placeholder="e.g. Project Meeting Notes"
+               [(ngModel)]="documentTitle"
+               maxlength="200"
+               autocomplete="off" />
 
-  @if(successMessage()) {
-  <p>{{ successMessage() }}</p>
-  }
+        <span class="field-hint">
+          Choose a clear title so you can find your document easily.
+        </span>
+      </div>
 
-  @if(errorMessage()) {
-  <p>{{ errorMessage() }}</p>
-  }
+      <div class="form-field">
+        <label for="documentFile">Choose a file</label>
 
-</div>
+        <div class="file-picker">
+          <input id="documentFile"
+                 type="file"
+                 #fileInput
+                 accept=".pdf,.doc,.docx,.txt"
+                 (change)="onFileSelected($event)" />
 
-<hr>
+          <span class="file-hint">
+            PDF, DOC, DOCX or TXT · Maximum size 10 MB
+          </span>
+        </div>
+      </div>
 
-<p>
-  Total documents: {{ documents().length }}
-  @if (searchTerm()) {
-  | Showing: {{ filteredDocuments().length }}
-  }
-</p>
+      @if (selectedFile) {
+      <div class="selected-file">
+        <span class="selected-file-icon" aria-hidden="true">✓</span>
 
+        <div class="selected-file-info">
+          <span class="selected-file-name">{{ selectedFile.name }}</span>
+          <span class="selected-file-size">
+            {{ (selectedFile.size / 1024 / 1024).toFixed(2) }} MB
+          </span>
+        </div>
+      </div>
+      }
 
+      <div class="upload-actions">
+        <button type="button"
+                class="primary-button"
+                (click)="uploadDocument()"
+                [disabled]="isUploading()">
+          @if (isUploading()) {
+          <span class="loading-spinner" aria-hidden="true"></span>
+          Uploading...
+          } @else {
+          <span aria-hidden="true">↑</span>
+          Upload document
+          }
+        </button>
+      </div>
+    </div>
 
-@if (isLoading()) {
-<p>Loading documents...</p>
-}
+    @if (successMessage()) {
+    <div class="status-message success-message" role="status">
+      <span aria-hidden="true">✓</span>
+      {{ successMessage() }}
+    </div>
+    }
 
-@if (!isLoading() && errorMessage()) {
-<p>{{ errorMessage() }}</p>
-}
+    @if (errorMessage()) {
+    <div class="status-message error-message" role="alert">
+      <span aria-hidden="true">!</span>
+      {{ errorMessage() }}
+    </div>
+    }
 
-@if (!isLoading() && !errorMessage() && documents().length === 0) {
-<p>No documents found.</p>
-}
+    @if (summarySuccess()) {
+    <div class="status-message success-message" role="status">
+      ✓ {{ summarySuccess() }}
+    </div>
+    }
 
-@if (!isLoading() && !errorMessage()
-    && documents().length > 0
-    && filteredDocuments().length === 0) {
-<p>No documents match your search.</p>
-}
+    @if (summaryError()) {
+    <div class="status-message error-message" role="alert">
+      ! {{ summaryError() }}
+    </div>
+    }
+  </section>
 
-@if (!isLoading() && !errorMessage() && documents().length > 0) {
+  <!-- Document list heading -->
+  <section class="documents-section">
+    <div class="documents-section-header">
+      <div>
+        <h2>Your library</h2>
+        <p>Access and manage your uploaded files.</p>
+      </div>
 
+      <div class="results-count">
+        @if (searchTerm().trim()) {
+          {{ filteredDocuments().length }}
+          {{ filteredDocuments().length === 1 ? 'result' : 'results' }}
+        } @else {
+          {{ documents().length }}
+          {{ documents().length === 1 ? 'file' : 'files' }}
+        }
+      </div>
+    </div>
 
-  @for (document of filteredDocuments(); track document.id) {
-<article class="document-card">
-  <h3>{{ document.title }}</h3>
+    @if (isLoading()) {
+      <div class="empty-state">
+        <span class="loading-spinner large-spinner" aria-hidden="true"></span>
+        <h3>Loading your documents</h3>
+        <p>Please wait while we retrieve your files.</p>
+      </div>
+    } @else if (errorMessage() && documents().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon error-state-icon" aria-hidden="true">!</div>
+        <h3>Unable to load documents</h3>
+        <p>{{ errorMessage() }}</p>
 
-  <p><strong>File:</strong> {{ document.fileName }}</p>
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="loadDocuments()"
+        >
+          Try again
+        </button>
+      </div>
+    } @else if (documents().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="32"
+            height="32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M8 13h8"></path>
+            <path d="M8 17h5"></path>
+          </svg>
+        </div>
 
-  <p><strong>ID:</strong> {{ document.id }}</p>
+        <h3>Your library is empty</h3>
+        <p>Upload your first document using the form above to get started.</p>
+      </div>
+    } @else if (filteredDocuments().length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon" aria-hidden="true">⌕</div>
+        <h3>No matching documents</h3>
+        <p>Try another title or filename, or clear your search.</p>
 
-  <p>
-    <strong>Summary:</strong>
-    {{ document.summary || 'No summary available yet' }}
-  </p>
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="searchTerm.set('')"
+        >
+          Clear search
+        </button>
+      </div>
+    } @else {
+      <div class="document-grid">
+        @for (document of filteredDocuments(); track document.id) {
+          <article class="document-card">
+            <div class="document-card-top">
+              <div class="file-type-icon" aria-hidden="true">
+                @if (document.fileName.toLowerCase().endsWith('.pdf')) {
+                  PDF
+                } @else if (
+                  document.fileName.toLowerCase().endsWith('.doc') ||
+                  document.fileName.toLowerCase().endsWith('.docx')
+                ) {
+                  DOC
+                } @else {
+                  TXT
+                }
+              </div>
 
-  <p>
-    <strong>Uploaded:</strong>
-    {{ document.createdAt | date:'medium' }}
-  </p>
+              <span class="document-id">#{{ document.id }}</span>
+            </div>
 
-  <button type="button"
-          [routerLink]="['/documents', document.id]">
-    View Details
-  </button>
+            <h3 class="document-title" [title]="document.title">
+              {{ document.title }}
+            </h3>
 
-  <button [routerLink]="['/documents/edit', document.id]">
-    Edit
-  </button>
+            <p class="document-filename" [title]="document.fileName">
+              {{ document.fileName }}
+            </p>
 
-  <button type="button"
-          (click)="deleteDocument(document.id, document.title)">
-    Delete
-  </button>
+            <div class="document-summary">
+              <span class="summary-label">SUMMARY</span>
+              <p>
+                {{ document.summary || 'No summary available yet.' }}
+              </p>
+            </div>
 
-</article>
-  }
-}
+            <div class="document-metadata">
+              <span class="metadata-dot" aria-hidden="true"></span>
+              <span>Uploaded {{ document.createdAt | date:'mediumDate' }}</span>
+            </div>
 
+            <div class="document-actions">
 
+              <button type="button"
+                      class="card-ai-button"
+                      (click)="generateSummary(document.id)"
+                      [disabled]="generatingDocumentId() !== null">
+                @if (generatingDocumentId() === document.id) {
+                <span class="loading-spinner" aria-hidden="true"></span>
+                Generating...
+                } @else {
+                ✨ {{ document.summary ? 'Regenerate Summary' : 'Generate Summary' }}
+                }
+              </button>
+
+              <button type="button"
+                      class="card-primary-button"
+                      [routerLink]="['/documents', document.id]">
+                View details
+              </button>
+
+              <button type="button"
+                      class="card-secondary-button"
+                      [routerLink]="['/documents/edit', document.id]">
+                Edit
+              </button>
+
+              <button type="button"
+                      class="card-delete-button"
+                      [attr.aria-label]="'Delete ' + document.title"
+                      (click)="deleteDocument(document.id, document.title)">
+                Delete
+              </button>
+
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <footer class="documents-footer">
+    <span class="footer-mark">K</span>
+    <span>Smart Knowledge Hub</span>
+    <span class="footer-divider">·</span>
+    <span>Your knowledge, all in one place.</span>
+  </footer>
+</main>

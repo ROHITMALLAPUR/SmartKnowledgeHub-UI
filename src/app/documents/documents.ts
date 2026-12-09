@@ -48,6 +48,10 @@ export class Documents implements OnInit {
   isDetailsLoading = signal(false);
   detailsError = signal('');
 
+
+  generatingDocumentId = signal<number | null>(null);
+  summaryError = signal('');
+  summarySuccess = signal('');
   constructor(private documentService: DocumentService) {}
 
   ngOnInit(): void {
@@ -245,4 +249,44 @@ export class Documents implements OnInit {
       document.fileName.toLowerCase().includes(search)
     );
   });
+
+
+  generateSummary(id: number): void {
+    if (this.generatingDocumentId() !== null) {
+      return;
+    }
+
+    this.generatingDocumentId.set(id);
+    this.summaryError.set('');
+    this.summarySuccess.set('');
+
+    this.documentService.generateSummary(id).subscribe({
+      next: (response) => {
+        this.documents.update(documents =>
+          documents.map(document =>
+            document.id === response.id ? response : document
+          )
+        );
+
+        this.summarySuccess.set(
+          `Summary generated successfully for "${response.title}".`
+        );
+
+        this.generatingDocumentId.set(null);
+      },
+
+      error: (error) => {
+        console.error('Summary generation failed:', error);
+
+        this.summaryError.set(
+          error.error?.message ||
+          error.error?.title ||
+          'Unable to generate summary. Please try again.'
+        );
+
+        this.generatingDocumentId.set(null);
+      }
+    });
+  }
+
 }

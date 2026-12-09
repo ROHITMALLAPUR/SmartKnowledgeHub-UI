@@ -52,4 +52,13 @@ export class DocumentService {
       }
     );
   }
+
+
+  generateSummary(id: number): Observable<DocumentResponse> {
+    return this.http.post<DocumentResponse>(
+      `${this.apiUrl}/${id}/summary`,
+      {}
+    );
+  }
+
 }
