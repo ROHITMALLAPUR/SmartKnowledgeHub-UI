@@ -201,5 +201,27 @@
     font-size: 25px;
   }
 }
+.register-link {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 18px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+  .register-link a {
+    color: #2563eb;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+    .register-link a:hover {
+      text-decoration: underline;
+
+    }
+
 
 ```
+
+

@@ -12,80 +12,82 @@
     </div>
 
     @if (registrationMessage) {
-      <p class="success-message" role="status">
-        {{ registrationMessage }}
-      </p>
+    <p class="success-message" role="status">
+      {{ registrationMessage }}
+    </p>
     }
 
     <form [formGroup]="loginForm" (ngSubmit)="login()">
 
       <div class="form-group">
         <label for="email">Email address</label>
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="you@example.com"
-          autocomplete="email"
-          [class.invalid-input]="loginForm.controls.email.touched && loginForm.controls.email.invalid"
-        />
+        <input id="email"
+               type="email"
+               formControlName="email"
+               placeholder="you@example.com"
+               autocomplete="email"
+               [class.invalid-input]="loginForm.controls.email.touched && loginForm.controls.email.invalid" />
 
         @if (loginForm.controls.email.touched &&
-             loginForm.controls.email.errors?.['required']) {
-          <p class="error-message">Email is required.</p>
+        loginForm.controls.email.errors?.['required']) {
+        <p class="error-message">Email is required.</p>
         }
 
         @if (loginForm.controls.email.touched &&
-             loginForm.controls.email.errors?.['email']) {
-          <p class="error-message">Please enter a valid email address.</p>
+        loginForm.controls.email.errors?.['email']) {
+        <p class="error-message">Please enter a valid email address.</p>
         }
       </div>
 
       <div class="form-group">
         <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="Enter your password"
-          autocomplete="current-password"
-          [class.invalid-input]="loginForm.controls.password.touched && loginForm.controls.password.invalid"
-        />
+        <input id="password"
+               type="password"
+               formControlName="password"
+               placeholder="Enter your password"
+               autocomplete="current-password"
+               [class.invalid-input]="loginForm.controls.password.touched && loginForm.controls.password.invalid" />
 
         @if (loginForm.controls.password.touched &&
-             loginForm.controls.password.errors?.['required']) {
-          <p class="error-message">Password is required.</p>
+        loginForm.controls.password.errors?.['required']) {
+        <p class="error-message">Password is required.</p>
         }
 
         @if (loginForm.controls.password.touched &&
-             loginForm.controls.password.errors?.['minlength']) {
-          <p class="error-message">
-            Password must be at least 6 characters long.
-          </p>
+        loginForm.controls.password.errors?.['minlength']) {
+        <p class="error-message">
+          Password must be at least 6 characters long.
+        </p>
         }
       </div>
 
       @if (loginError) {
-        <p class="error-message form-error" role="alert">
-          {{ loginError }}
-        </p>
+      <p class="error-message form-error" role="alert">
+        {{ loginError }}
+      </p>
       }
 
-      <button
-        class="primary-auth-button"
-        type="submit"
-        [disabled]="isLoggingIn">
+      <button class="primary-auth-button"
+              type="submit"
+              [disabled]="isLoggingIn">
         {{ isLoggingIn ? 'Signing in...' : 'Sign in' }}
       </button>
 
-      <button
-        class="secondary-auth-button"
-        type="button"
-        (click)="logout()">
+      <button class="secondary-auth-button"
+              type="button"
+              (click)="logout()">
         Logout
       </button>
 
     </form>
+
+ 
+
+    <!-- Register link for new users -->
+    <div class="register-link">
+      <span>New user?</span>
+      <a routerLink="/register">Register here</a>
+    </div>
 
     <div class="auth-footer">
       <span>Secure access to your knowledge hub</span>

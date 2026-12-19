@@ -451,16 +451,32 @@
 }
 
 .document-summary p {
-  display: -webkit-box;
-  overflow: hidden;
+  display: block;
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
   margin: 0;
+  padding-right: 8px;
   color: #475569;
   font-size: 12px;
   line-height: 1.7;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
+  white-space: pre-wrap;
 }
+
+  /* Summary scrollbar */
+  .document-summary p::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .document-summary p::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+
+  .document-summary p::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
 
 /* =========================================
    DOCUMENT METADATA

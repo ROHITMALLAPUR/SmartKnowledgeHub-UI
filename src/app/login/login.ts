@@ -7,10 +7,11 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule,RouterLink],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
